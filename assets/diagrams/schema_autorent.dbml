@@ -1,0 +1,63 @@
+Table kategori_mobil {
+  id_kategori number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  nama_kategori varchar2(50) [not null, unique, note: 'Category name; uq_kategori_nama; UNIQUE']
+  tarif_harian number(12,2) [not null, note: 'BR-09; chk_kategori_tarif_positif; tarif_harian > 0']
+  deskripsi varchar2(255) [not null, note: 'Short category description']
+}
+
+Table kendaraan {
+  id_kendaraan number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  id_kategori number [not null, note: 'Foreign key to kategori_mobil; BR-17 restricts deletion']
+  no_plat varchar2(20) [not null, unique, note: 'Synthetic license plate; BR-02; uq_kendaraan_no_plat']
+  merk varchar2(50) [not null, note: 'Vehicle brand']
+  model varchar2(50) [not null, note: 'Vehicle model']
+  tahun_produksi number(4) [not null, note: 'BR-20; chk_kendaraan_tahun_produksi; 1950 through 2026']
+  kilometer number(10) [not null, default: 0, note: 'BR-10; chk_kendaraan_kilometer; kilometer >= 0']
+  status_unit varchar2(10) [not null, default: 'TERSEDIA', note: "BR-12; chk_kendaraan_status_unit; IN ('TERSEDIA', 'DISEWA', 'SERVIS')"]
+}
+
+Table pelanggan {
+  id_pelanggan number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  no_ktp varchar2(20) [not null, unique, note: 'Synthetic identity number; BR-03; uq_pelanggan_no_ktp']
+  nama_pelanggan varchar2(100) [not null, note: 'Synthetic customer name']
+  email varchar2(150) [not null, unique, note: 'Synthetic customer email; BR-04; uq_pelanggan_email']
+  no_telepon varchar2(20) [not null, note: 'Synthetic customer telephone number']
+  alamat varchar2(255) [not null, note: 'Synthetic customer address']
+}
+
+Table kontrak_rental {
+  id_kontrak number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  id_pelanggan number [not null, note: 'Foreign key to pelanggan; BR-15 and BR-18']
+  id_kendaraan number [not null, note: 'Foreign key to kendaraan; BR-14 and BR-15']
+  tanggal_sewa date [not null, note: 'Rental start date']
+  tanggal_kembali_rencana date [not null, note: 'BR-07; chk_kontrak_tanggal_kembali; >= tanggal_sewa']
+  tanggal_kembali_aktual date [null, default: null, note: 'BR-08; chk_kontrak_tanggal_aktual; NULL or >= tanggal_sewa']
+  total_biaya number(12,2) [not null, default: 0, note: 'BR-11 and BR-21; chk_kontrak_total_biaya; total_biaya >= 0']
+  status_kontrak varchar2(10) [not null, default: 'AKTIF', note: "BR-13; chk_kontrak_status; IN ('AKTIF', 'SELESAI', 'BATAL')"]
+}
+
+Table bengkel_servis {
+  id_bengkel number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  kode_bengkel varchar2(20) [not null, unique, note: 'Synthetic workshop code; BR-05; uq_bengkel_kode']
+  nama_bengkel varchar2(100) [not null, note: 'Synthetic workshop name']
+  alamat_bengkel varchar2(255) [not null, note: 'Synthetic workshop address']
+  no_telepon varchar2(20) [not null, unique, note: 'Synthetic workshop phone; BR-06; uq_bengkel_no_telepon']
+  spesialisasi varchar2(100) [not null, note: 'Workshop specialization']
+}
+
+Table riwayat_servis {
+  id_servis number [pk, increment, not null, note: 'Surrogate primary key; GENERATED ALWAYS AS IDENTITY']
+  id_kendaraan number [not null, note: 'Foreign key to kendaraan; BR-16 and BR-17']
+  id_bengkel number [not null, note: 'Foreign key to bengkel_servis; BR-16 and BR-19']
+  tanggal_servis date [not null, note: 'Service date']
+  jenis_servis varchar2(100) [not null, note: 'Type of maintenance or repair']
+  biaya_servis number(12,2) [not null, default: 0, note: 'BR-11; chk_servis_biaya; biaya_servis >= 0']
+  kilometer_saat_servis number(10) [not null, note: 'BR-10; chk_servis_kilometer; kilometer_saat_servis >= 0']
+  keterangan varchar2(255) [null, default: null, note: 'Optional additional service note']
+}
+
+Ref: kendaraan.id_kategori > kategori_mobil.id_kategori
+Ref: kontrak_rental.id_pelanggan > pelanggan.id_pelanggan
+Ref: kontrak_rental.id_kendaraan > kendaraan.id_kendaraan
+Ref: riwayat_servis.id_kendaraan > kendaraan.id_kendaraan
+Ref: riwayat_servis.id_bengkel > bengkel_servis.id_bengkel
