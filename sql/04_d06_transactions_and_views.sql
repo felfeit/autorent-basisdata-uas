@@ -55,6 +55,8 @@ ROLLBACK;
 SELECT no_plat,kilometer AS kilometer_after_rollback
 FROM kendaraan WHERE no_plat='B 1001 SYN';
 
+
+
 -- Join view (read/report view).
 CREATE OR REPLACE VIEW vw_detail_kontrak_rental AS
 SELECT kr.id_kontrak,p.nama_pelanggan,k.no_plat,km.nama_kategori,
@@ -90,6 +92,9 @@ FROM kendaraan
 WHERE status_unit='TERSEDIA'
 WITH CHECK OPTION;
 
+SELECT no_plat,kilometer AS kilometer_before_update
+FROM kendaraan WHERE no_plat='B 1001 SYN';
+
 BEGIN
   UPDATE vw_kendaraan_tersedia_check
   SET kilometer=kilometer+10
@@ -102,6 +107,10 @@ EXCEPTION
     RAISE;
 END;
 /
+
+SELECT no_plat,kilometer AS kilometer_after_rollback
+FROM kendaraan WHERE no_plat='B 1001 SYN';
+
 
 BEGIN
   UPDATE vw_kendaraan_tersedia_check
@@ -149,6 +158,7 @@ END;
 -- Temporary view drop check.
 CREATE OR REPLACE VIEW vw_temp_demo_drop AS
 SELECT no_plat,status_unit FROM kendaraan;
+
 SELECT COUNT(*) AS temp_view_before_drop
 FROM user_views WHERE view_name='VW_TEMP_DEMO_DROP';
 DROP VIEW vw_temp_demo_drop;

@@ -1,4 +1,4 @@
--- D03 - Idempotent AutoRent schema cleanup
+ -- D03 - Idempotent AutoRent schema cleanup
 -- Purpose: Remove AutoRent objects before a clean installation.
 -- Execution order: 1 of 8; run from sql/run_all.sql or the sql directory.
 
