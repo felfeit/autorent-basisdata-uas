@@ -44,6 +44,32 @@ BEGIN
 END;
 /
 
+-- Verify that all constraints are enabled and validated, and list them with their columns.
+SELECT uc.table_name,
+  uc.constraint_name,
+  uc.constraint_type AS type,
+  LISTAGG(ucc.column_name, ', ') WITHIN GROUP (ORDER BY ucc.position) AS columns,
+  uc.status,
+  uc.validated
+FROM user_constraints uc
+JOIN user_cons_columns ucc
+  ON uc.constraint_name = ucc.constraint_name
+WHERE uc.table_name IN (
+  'KATEGORI_MOBIL','KENDARAAN','PELANGGAN','KONTRAK_RENTAL',
+  'BENGKEL_SERVIS','RIWAYAT_SERVIS'
+)
+  AND uc.constraint_name NOT LIKE 'SYS_%'
+GROUP BY uc.table_name, uc.constraint_name, uc.constraint_type, uc.status, uc.validated
+ORDER BY uc.table_name, uc.constraint_type, uc.constraint_name;
+
+SELECT table_name,constraint_name,status,validated
+FROM user_constraints
+WHERE table_name IN (
+  'KATEGORI_MOBIL','KENDARAAN','PELANGGAN','KONTRAK_RENTAL',
+  'BENGKEL_SERVIS','RIWAYAT_SERVIS'
+)
+ORDER BY table_name,constraint_name;
+
 SELECT object_name,object_type,status
 FROM user_objects
 WHERE object_name IN (
@@ -78,31 +104,6 @@ BEGIN
 END;
 /
 
-SELECT uc.table_name,
-       uc.constraint_name,
-       uc.constraint_type AS type,
-       LISTAGG(ucc.column_name, ', ') WITHIN GROUP (ORDER BY ucc.position) AS columns,
-       uc.status,
-       uc.validated
-FROM user_constraints uc
-JOIN user_cons_columns ucc
-  ON uc.constraint_name = ucc.constraint_name
-WHERE uc.table_name IN (
-  'KATEGORI_MOBIL','KENDARAAN','PELANGGAN','KONTRAK_RENTAL',
-  'BENGKEL_SERVIS','RIWAYAT_SERVIS'
-)
-  AND uc.constraint_name NOT LIKE 'SYS_%'
-GROUP BY uc.table_name, uc.constraint_name, uc.constraint_type, uc.status, uc.validated
-ORDER BY uc.table_name, uc.constraint_type, uc.constraint_name;
-
-SELECT table_name,constraint_name,status,validated
-FROM user_constraints
-WHERE table_name IN (
-  'KATEGORI_MOBIL','KENDARAAN','PELANGGAN','KONTRAK_RENTAL',
-  'BENGKEL_SERVIS','RIWAYAT_SERVIS'
-)
-ORDER BY table_name,constraint_name;
-
 DECLARE
   v_count PLS_INTEGER;
 BEGIN
@@ -112,5 +113,10 @@ BEGIN
   DBMS_OUTPUT.PUT_LINE('[PASS] Aggregate view readable; rows='||v_count||'.');
 END;
 /
+
+UPDATE vw_kendaraan_tersedia_check SET status_unit='SERVIS' WHERE no_plat='B 1001 SYN';
+SELECT * FROM vw_laporan_servis_readonly;
+
+UPDATE vw_laporan_servis_readonly SET biaya_servis=0 WHERE no_plat='B 1001 SYN';
 
 PROMPT D08 smoke tests completed.
