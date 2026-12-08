@@ -78,6 +78,23 @@ BEGIN
 END;
 /
 
+SELECT uc.table_name,
+       uc.constraint_name,
+       uc.constraint_type AS type,
+       LISTAGG(ucc.column_name, ', ') WITHIN GROUP (ORDER BY ucc.position) AS columns,
+       uc.status,
+       uc.validated
+FROM user_constraints uc
+JOIN user_cons_columns ucc
+  ON uc.constraint_name = ucc.constraint_name
+WHERE uc.table_name IN (
+  'KATEGORI_MOBIL','KENDARAAN','PELANGGAN','KONTRAK_RENTAL',
+  'BENGKEL_SERVIS','RIWAYAT_SERVIS'
+)
+  AND uc.constraint_name NOT LIKE 'SYS_%'
+GROUP BY uc.table_name, uc.constraint_name, uc.constraint_type, uc.status, uc.validated
+ORDER BY uc.table_name, uc.constraint_type, uc.constraint_name;
+
 SELECT table_name,constraint_name,status,validated
 FROM user_constraints
 WHERE table_name IN (
