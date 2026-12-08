@@ -6,15 +6,6 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 SET DEFINE OFF;
 
 DECLARE
-  PROCEDURE report(p_case IN VARCHAR2,p_pass IN BOOLEAN,p_detail IN VARCHAR2) IS
-  BEGIN
-    IF p_pass THEN
-      DBMS_OUTPUT.PUT_LINE('[PASS] '||p_case||' - '||p_detail);
-    ELSE
-      DBMS_OUTPUT.PUT_LINE('[FAIL] '||p_case||' - '||p_detail);
-    END IF;
-  END;
-
   v_pelanggan pelanggan.id_pelanggan%TYPE;
   v_kendaraan kendaraan.id_kendaraan%TYPE;
   v_kategori kategori_mobil.id_kategori%TYPE;
@@ -22,6 +13,15 @@ DECLARE
   v_status kendaraan.status_unit%TYPE;
   v_before PLS_INTEGER;
   v_after PLS_INTEGER;
+
+  PROCEDURE report(p_case IN VARCHAR2,p_pass IN BOOLEAN,p_detail IN VARCHAR2) IS
+  BEGIN
+    IF p_pass THEN
+      DBMS_OUTPUT.PUT_LINE('[PASS] '||p_case||' - '||p_detail);
+    ELSE
+      DBMS_OUTPUT.PUT_LINE('[FAIL] '||p_case||' - '||p_detail);
+    END IF;
+  END report;
 BEGIN
   -- TC-01: Positive rental creation updates the unit status; rollback restores baseline.
   SAVEPOINT tc01_start;
@@ -72,7 +72,7 @@ BEGIN
   -- TC-03: ORA-02290 check constraint.
   SAVEPOINT tc03_start;
   BEGIN
-    UPDATE kendaraan SET status_unit='TIDAK_VALID'
+    UPDATE kendaraan SET status_unit='INVALID'
     WHERE no_plat='B 1001 SYN';
     report('TC-03',FALSE,'invalid status unexpectedly accepted');
   EXCEPTION
