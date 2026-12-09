@@ -6,6 +6,7 @@ SET SERVEROUTPUT ON SIZE UNLIMITED;
 SET DEFINE OFF;
 
 -- BQ-01: Rental revenue by vehicle category for a selected period.
+PROMPT BEGINNING BQ-01: Rental revenue by vehicle category for a selected period.
 SELECT km.nama_kategori,
        COUNT(kr.id_kontrak) AS jumlah_kontrak_selesai,
        SUM(kr.total_biaya) AS total_pendapatan
@@ -17,8 +18,11 @@ WHERE kr.status_kontrak = 'SELESAI'
   AND kr.tanggal_sewa < DATE '2027-01-01'
 GROUP BY km.nama_kategori
 ORDER BY total_pendapatan DESC;
+PROMPT ENDING BQ-01: Rental revenue by vehicle category for a selected period.
 
 -- BQ-02: Rental counts for every unit and units tied for least use.
+
+PROMPT BEGINNING BQ-02: Rental counts for every unit and units tied for least use.
 SELECT k.no_plat,k.merk,k.model,COUNT(kr.id_kontrak) AS jumlah_sewa
 FROM kendaraan k
 LEFT JOIN kontrak_rental kr ON kr.id_kendaraan = k.id_kendaraan
@@ -35,8 +39,11 @@ SELECT no_plat,jumlah
 FROM jumlah_sewa
 WHERE jumlah = (SELECT MIN(jumlah) FROM jumlah_sewa)
 ORDER BY no_plat;
+PROMPT ENDING BQ-02: Rental counts for every unit and units tied for least use.
 
 -- BQ-03: Compare completed rental revenue and service cost per vehicle.
+
+PROMPT BEGINNING BQ-03: Compare completed rental revenue and service cost per vehicle.
 WITH pendapatan AS (
   SELECT id_kendaraan,SUM(total_biaya) AS total_pendapatan
   FROM kontrak_rental
@@ -56,8 +63,10 @@ FROM kendaraan k
 LEFT JOIN pendapatan p ON p.id_kendaraan = k.id_kendaraan
 LEFT JOIN biaya b ON b.id_kendaraan = k.id_kendaraan
 ORDER BY selisih DESC,k.no_plat;
+PROMPT ENDING BQ-03: Compare completed rental revenue and service cost per vehicle.
 
 -- BQ-04: Customers with the largest completed rental totals.
+PROMPT BEGINNING BQ-04: Customers with the largest completed rental totals.
 SELECT p.nama_pelanggan,p.email,
        COUNT(kr.id_kontrak) AS jumlah_kontrak,
        SUM(kr.total_biaya) AS total_biaya_sewa
@@ -67,8 +76,10 @@ WHERE kr.status_kontrak = 'SELESAI'
 GROUP BY p.id_pelanggan,p.nama_pelanggan,p.email
 HAVING SUM(kr.total_biaya) > 0
 ORDER BY total_biaya_sewa DESC,p.nama_pelanggan;
+PROMPT ENDING BQ-04: Customers with the largest completed rental totals.
 
 -- BQ-05: Workshop service expense and average visit cost.
+PROMPT BEGINNING BQ-05: Workshop service expense and average visit cost.
 SELECT bs.nama_bengkel,bs.spesialisasi,
        COUNT(rs.id_servis) AS jumlah_kunjungan,
        SUM(rs.biaya_servis) AS total_pengeluaran,
@@ -78,8 +89,10 @@ JOIN riwayat_servis rs ON rs.id_bengkel = bs.id_bengkel
 GROUP BY bs.id_bengkel,bs.nama_bengkel,bs.spesialisasi
 HAVING SUM(rs.biaya_servis) > 0
 ORDER BY total_pengeluaran DESC,bs.nama_bengkel;
+PROMPT ENDING BQ-05: Workshop service expense and average visit cost.
 
 -- BQ-06: Available units and units that need service follow-up.
+PROMPT BEGINNING BQ-06: Available units and units that need service follow-up.
 SELECT k.no_plat,k.status_unit,k.kilometer,
        (SELECT MAX(rs.tanggal_servis)
         FROM riwayat_servis rs
@@ -95,5 +108,6 @@ WHERE k.status_unit IN ('TERSEDIA','SERVIS')
            AND rs.tanggal_servis >= TRUNC(SYSDATE)-180
        ))
 ORDER BY k.kilometer DESC,k.no_plat;
+PROMPT ENDING BQ-06: Available units and units that need service follow-up.
 
 PROMPT D05 BQ-01 through BQ-06 queries completed.

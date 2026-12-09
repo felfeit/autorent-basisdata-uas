@@ -187,6 +187,8 @@ SELECT k.id_kendaraan,b.id_bengkel,DATE '2026-10-15','Pemeriksaan pendingin dan 
 FROM kendaraan k CROSS JOIN bengkel_servis b
 WHERE k.no_plat='B 1002 SYN' AND b.kode_bengkel='BGK-001';
 
+SELECT * FROM riwayat_servis;
+
 PROMPT Before temporary INSERT
 SELECT COUNT(*) AS pelanggan_before FROM pelanggan;
 INSERT INTO pelanggan (no_ktp,nama_pelanggan,email,no_telepon,alamat)

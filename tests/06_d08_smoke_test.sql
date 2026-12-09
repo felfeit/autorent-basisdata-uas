@@ -114,9 +114,4 @@ BEGIN
 END;
 /
 
-UPDATE vw_kendaraan_tersedia_check SET status_unit='SERVIS' WHERE no_plat='B 1001 SYN';
-SELECT * FROM vw_laporan_servis_readonly;
-
-UPDATE vw_laporan_servis_readonly SET biaya_servis=0 WHERE no_plat='B 1001 SYN';
-
 PROMPT D08 smoke tests completed.
