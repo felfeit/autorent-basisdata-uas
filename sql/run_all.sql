@@ -23,6 +23,6 @@ PROMPT =========================================
 @@../tests/06_d08_smoke_test.sql
 @@../tests/07_d08_negative_test_cases.sql
 
-PROMPT =========================================
-PROMPT AutoRent deployment and verification done
-PROMPT =========================================
+--PROMPT =========================================
+--PROMPT AutoRent deployment and verification done
+--PROMPT =========================================

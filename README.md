@@ -1,36 +1,40 @@
-# AutoRent — Vehicle Rental & Maintenance Database
+# AutoRent - Vehicle Rental & Maintenance Database
 
 ## Overview
 
-AutoRent adalah proyek basis data relasional untuk mengelola operasional penyewaan kendaraan dan perawatan unit mobil. Ruang lingkup rancangan mencakup kategori mobil, unit kendaraan, pelanggan, kontrak rental, bengkel mitra, riwayat servis, kueri analisis, pengendalian transaksi, view, otomasi PL/SQL, optimasi kinerja kueri, keamanan akses, serta pengujian sistem.
+AutoRent adalah proyek basis data relasional pada **Oracle AI Database 26ai Free** (*Pluggable Database* `FREEPDB1`, skema `AUTORENT_DB`) untuk mengelola operasional penyewaan kendaraan dan perawatan unit mobil. Ruang lingkup implementasi mencakup enam tabel ternormalisasi 3NF, 27 *constraint* integritas data, enam kueri analisis bisnis (`BQ-01` hingga `BQ-06`), pengendalian transaksi (`COMMIT`, `ROLLBACK`, `SAVEPOINT`), lima jenis *view*, otomasi PL/SQL (*trigger* dan *stored procedure*), optimasi kinerja kueri menggunakan indeks komposit B-tree, audit keamanan berbasis prinsip *least privilege*, serta pengujian sistem menyeluruh.
 
 ## Project Status
 
-- Direktori `docs/` berisi berkas dokumentasi sesuai tahapan (`D01–D08`), tetapi isinya masih dalam tahap penyusunan.
-- Direktori `sql/` dan `tests/` berisi kerangka berkas skrip eksekusi dan pengujian yang belum diisi penuh.
-- Direktori `assets/diagrams/` sudah memuat berkas sumber `schema_autorent.dbml`, sedangkan ekspor gambar diagram dan bukti pengujian di `assets/evidence/` akan ditambahkan setelah proses implementasi dan eksekusi selesai.
+Seluruh komponen perancangan, implementasi skrip SQL, pengujian otomatis, dokumentasi teknis, dan bukti tangkapan layar telah **selesai dan terverifikasi**:
 
-Karena skrip SQL belum diimplementasikan seluruhnya, basis data belum dapat direproduksi atau diuji secara menyeluruh sampai seluruh berkas pada struktur repositori dilengkapi.
+- **Dokumentasi (`docs/`):** Memuat 9 dokumen lengkap dari tahap analisis kebutuhan hingga laporan teknis akhir (`D01–D09`).
+- **Skrip Basis Data (`sql/`):** Memuat 6 skrip modul (`00_clean_sql_reset.sql` hingga `05_d07_optimization_plsql_security.sql`) serta skrip orkestrator idempoten `run_all.sql` yang telah teruji dijalankan berulang dari skema kosong (`SISA_OBJEK = 0`) maupun skema terisi tanpa galat.
+- **Pengujian Otomatis (`tests/`):** Memuat *smoke test* (`06_d08_smoke_test.sql`) dan *positive/negative/recovery test cases* (`07_d08_negative_test_cases.sql`) dengan tingkat kelulusan **`16/16 PASS`**.
+- **Aset Visual & Bukti Eksekusi (`assets/`):** Memuat sumber model dan ekspor diagram ERD (`assets/diagrams/`), 7 tangkapan layar eksekusi awal tabel (`assets/images/`), serta 44 tangkapan layar bukti pengujian terverifikasi (`assets/evidence/`).
 
-## Planned Environment & Dependencies
+## Environment & Dependencies
 
-- **DBMS:** Oracle AI Database 26ai Free, menggunakan akun skema pada *Pluggable Database* `FREEPDB1`.
-- **SQL Client:** Oracle SQL Developer, SQLcl, atau klien SQL lain yang mendukung eksekusi skrip Oracle SQL dan PL/SQL.
-- **Alat Diagram:** DBML (`dbdiagram.io`) untuk pemodelan dan ekspor diagram ERD.
-- **Hak Akses:** Izin standar untuk membuat tabel, view, sequence, trigger, procedure, index, serta mengakses `PLAN_TABLE`.
-- **Akun Eksekusi:** Gunakan akun skema pengembangan/latihan, bukan akun administrator `SYS` atau `SYSTEM`.
+- **DBMS:** Oracle AI Database 26ai Free, menggunakan skema `AUTORENT_DB` pada *Pluggable Database* `FREEPDB1`.
+- **SQL Client:** Oracle SQL Developer, Oracle SQL Developer Extension for VS Code, atau SQLcl yang mendukung eksekusi skrip Oracle SQL dan PL/SQL.
+- **Alat Diagram:** DBML (`dbdiagram.io`) untuk pemodelan sumber ([`assets/diagrams/schema_autorent.dbml`](assets/diagrams/schema_autorent.dbml)) dan ekspor diagram skema ([`assets/diagrams/schema.png`](assets/diagrams/schema.png)).
+- **Hak Akses:** 18 hak akses standar skema pengembangan (`SESSION_PRIVS`) untuk membuat tabel, *view*, *sequence*, *trigger*, *procedure*, *index*, serta mengakses `PLAN_TABLE`.
+- **Akun Eksekusi:** Gunakan akun skema pengembangan/latihan (`AUTORENT_DB`), bukan akun administrator `SYS` atau `SYSTEM`.
 
-> **Catatan Keamanan:** Seluruh data uji pada proyek ini harus bersifat sintetis. Jangan menyimpan kata sandi, token, data pribadi nyata, atau konfigurasi koneksi rahasia di dalam repositori.
+> **Catatan Keamanan:** Seluruh data uji pada proyek ini bersifat sintetis (menggunakan domain `.test` dan nomor identitas/plat simulasi). Jangan menyimpan kata sandi, token, data pribadi nyata, atau konfigurasi koneksi rahasia di dalam repositori.
 
 ## Repository Structure
 
 ```text
 autorent-basisdata-uas/
+├── .gitignore
 ├── README.md
 ├── assets/
 │   ├── diagrams/
+│   │   ├── schema.png
 │   │   └── schema_autorent.dbml
 │   └── evidence/
+│   
 ├── docs/
 │   ├── 01_requirement_analysis.md
 │   ├── 02_database_design.md
@@ -39,7 +43,8 @@ autorent-basisdata-uas/
 │   ├── 05_portfolio_queries.md
 │   ├── 06_transaction_and_views.md
 │   ├── 07_optimization_plsql_security.md
-│   └── 08_test_plan_and_evidence.md
+│   ├── 08_test_plan_and_evidence.md
+│   └── 09_technical_report.md
 ├── sql/
 │   ├── 00_clean_sql_reset.sql
 │   ├── 01_d03_schema_ddl.sql
@@ -53,24 +58,34 @@ autorent-basisdata-uas/
     └── 07_d08_negative_test_cases.sql
 ```
 
-## Planned Database Scope
+## Database Scope & Implemented Objects
 
-Rancangan sistem mencakup enam tabel utama yang dinormalisasi hingga tahap 3NF:
+### Core Tables (3NF)
 
-| Tabel            | Fungsi                                                                              |
-| :--------------- | :---------------------------------------------------------------------------------- |
-| `kategori_mobil` | Menyimpan jenis kendaraan dan tarif sewa dasar per hari                             |
-| `kendaraan`      | Menyimpan data unit mobil, nomor plat, jarak tempuh, dan status operasional         |
-| `pelanggan`      | Menyimpan identitas dan informasi kontak pelanggan                                  |
-| `kontrak_rental` | Mencatat transaksi penyewaan, tanggal sewa/kembali, total biaya, dan status kontrak |
-| `bengkel_servis` | Menyimpan daftar bengkel mitra dan bidang spesialisasinya                           |
-| `riwayat_servis` | Mencatat riwayat perawatan dan biaya servis tiap unit kendaraan                     |
+Rancangan sistem mencakup enam tabel utama dengan total **46 baris data awal (*seed data*)** yang dinormalisasi hingga tahap *Third Normal Form* (3NF):
 
-Nama kolom, *constraint*, dan relasi akhir pada implementasi harus mengacu penuh pada berkas DDL dan dokumentasi rancangan di `docs/`.
+| Tabel | Seed Rows | Fungsi |
+| :--------------- | --------: | :---------------------------------------------------------------------------------- |
+| `kategori_mobil` | 5 | Menyimpan jenis kendaraan dan tarif sewa dasar per hari |
+| `kendaraan` | 10 | Menyimpan data unit mobil, nomor plat, jarak tempuh, dan status operasional |
+| `pelanggan` | 7 | Menyimpan identitas sintetis dan informasi kontak pelanggan |
+| `kontrak_rental` | 12 | Mencatat transaksi penyewaan, tanggal sewa/kembali, total biaya, dan status kontrak |
+| `bengkel_servis` | 4 | Menyimpan daftar bengkel mitra dan bidang spesialisasinya |
+| `riwayat_servis` | 8 | Mencatat riwayat perawatan dan biaya servis tiap unit kendaraan |
 
-## Planned Execution Order
+### Additional Schema Objects
 
-Setelah berkas SQL dilengkapi, jalankan skrip melalui Oracle SQL Developer (Run Script / `F5`) atau SQLcl dari direktori utama repositori menggunakan akun skema pengembangan:
+- **27 Integrity Constraints (`USER_CONSTRAINTS`):** Terdiri atas 6 *Primary Key* (`GENERATED ALWAYS AS IDENTITY`), 5 *Foreign Key* dengan kebijakan referensial `NO ACTION`, 6 *Unique Constraint*, dan 10 *Check Constraint* (seluruhnya berstatus `ENABLED` dan `VALIDATED`).
+- **5 Views:** `vw_kendaraan_tersedia` (*simple updatable view*), `vw_detail_kontrak_rental` (*join view*), `vw_ringkasan_pendapatan_kategori` (*aggregate view*), `vw_kendaraan_tersedia_check` (`WITH CHECK OPTION`), dan `vw_laporan_servis_readonly` (`WITH READ ONLY`).
+- **2 Composite B-Tree Indexes:** `idx_kontrak_status_tgl` pada `kontrak_rental(status_kontrak, tanggal_sewa)` dan `idx_servis_kendaraan_tgl` pada `riwayat_servis(id_kendaraan, tanggal_servis)`.
+- **2 PL/SQL Triggers:** `trg_kontrak_validasi_sewa` (`BEFORE INSERT`, validasi status `TERSEDIA` serta penguncian baris induk `FOR UPDATE` untuk mencegah *race condition* tanpa *mutating table*) dan `trg_kontrak_sync_kendaraan` (`AFTER INSERT OR UPDATE`, sinkronisasi status unit otomatis).
+- **1 Stored Procedure:** `sp_proses_pengembalian_kendaraan` (berbasis *explicit cursor* untuk memproses pengembalian kendaraan dan pembaruan odometer).
+
+Diagram relasional skema dapat dilihat pada [`assets/diagrams/schema.png`](assets/diagrams/schema.png) dengan definisi sumber pada [`assets/diagrams/schema_autorent.dbml`](assets/diagrams/schema_autorent.dbml).
+
+## Execution Order & Deployment
+
+Jalankan seluruh rangkaian instalasi, demonstrasi, dan pengujian melalui Oracle SQL Developer (`Run Script` / `F5`) atau SQLcl dari direktori utama repositori menggunakan skema pengembangan (`AUTORENT_DB` pada `FREEPDB1`):
 
 ```sql
 SELECT USER AS current_schema,
@@ -80,45 +95,41 @@ FROM dual;
 @sql/run_all.sql
 ```
 
-Urutan pemrosesan di dalam `sql/run_all.sql` mengikuti pembagian berikut:
+Urutan pemrosesan berantai di dalam [`sql/run_all.sql`](sql/run_all.sql) mencakup 8 tahap berikut:
 
-1. `00_clean_sql_reset.sql` — menghapus objek lama agar instalasi ulang dari awal dapat dilakukan dengan bersih.
-2. `01_d03_schema_ddl.sql` — membuat seluruh tabel, *Primary Key*, *Foreign Key*, dan *constraint* validasi data.
-3. `02_d04_seed_data_dml.sql` — mengisi data uji sintetis dan mendemonstrasikan operasi `INSERT`, `UPDATE`, dan `DELETE`.
-4. `03_d05_portfolio_queries.sql` — menjalankan kueri laporan dan analisis kebutuhan bisnis.
-5. `04_d06_transactions_and_views.sql` — mendemonstrasikan pengendalian transaksi (`COMMIT`, `ROLLBACK`, `SAVEPOINT`) serta pengujian `VIEW`.
-6. `05_d07_optimization_plsql_security.sql` — membuat *index*, membandingkan `EXPLAIN PLAN`, memasang *trigger*/prosedur PL/SQL, dan memverifikasi hak akses.
-
-Setelah seluruh skrip utama selesai, `run_all.sql` (atau eksekusi manual berikutnya) memanggil skrip pengujian berikut:
-
-```sql
-@tests/06_d08_smoke_test.sql
-@tests/07_d08_negative_test_cases.sql
-```
+1. [`sql/00_clean_sql_reset.sql`](sql/00_clean_sql_reset.sql) — menghapus objek lama secara idempoten dalam urutan *child-to-parent* agar instalasi ulang berjalan bersih.
+2. [`sql/01_d03_schema_ddl.sql`](sql/01_d03_schema_ddl.sql) — membuat keenam tabel utama beserta seluruh *Primary Key*, *Foreign Key*, *Unique*, dan *Check Constraint*.
+3. [`sql/02_d04_seed_data_dml.sql`](sql/02_d04_seed_data_dml.sql) — mengisi 46 baris data uji sintetis awal dan mendemonstrasikan siklus sementara `INSERT`, `UPDATE`, dan `DELETE`.
+4. [`sql/03_d05_portfolio_queries.sql`](sql/03_d05_portfolio_queries.sql) — menjalankan enam kueri analisis bisnis (`BQ-01` hingga `BQ-06`).
+5. [`sql/04_d06_transactions_and_views.sql`](sql/04_d06_transactions_and_views.sql) — mendemonstrasikan pengendalian transaksi (`COMMIT`, `ROLLBACK`, `SAVEPOINT`) serta pengujian lima *view* operasional.
+6. [`sql/05_d07_optimization_plsql_security.sql`](sql/05_d07_optimization_plsql_security.sql) — menjalankan *benchmark* 500 baris sintetis (`BEFORE_IDX` vs `AFTER_IDX` via `DBMS_XPLAN.DISPLAY`), memasang indeks, mengompilasi *trigger* dan *stored procedure*, serta mengaudit hak akses.
+7. [`tests/06_d08_smoke_test.sql`](tests/06_d08_smoke_test.sql) — memvalidasi jumlah baris awal, status `ENABLED`/`VALIDATED` pada seluruh 27 *constraint*, serta status `VALID` untuk seluruh objek skema.
+8. [`tests/07_d08_negative_test_cases.sql`](tests/07_d08_negative_test_cases.sql) — menjalankan rangkaian pengujian otomatis positif, negatif, dan pemulihan transaksi (`TC-01` hingga `TC-12`).
 
 > Jangan menjalankan skrip reset pada basis data yang berisi data produksi atau data penting.
 
 ## Documentation Index
 
-| Tahap                                | Lokasi                                                                           |
-| :----------------------------------- | :------------------------------------------------------------------------------- |
-| D01 - Analisis kebutuhan             | [docs/01_requirement_analysis.md](docs/01_requirement_analysis.md)               |
-| D02 - Desain basis data              | [docs/02_database_design.md](docs/02_database_design.md)                         |
-| D03 - Skema DDL                      | [docs/03_ddl_schema.md](docs/03_ddl_schema.md)                                   |
-| D04 - DML dan data awal              | [docs/04_dml_and_seed_data.md](docs/04_dml_and_seed_data.md)                     |
-| D05 - Kueri portofolio               | [docs/05_portfolio_queries.md](docs/05_portfolio_queries.md)                     |
-| D06 - Transaksi dan view             | [docs/06_transaction_and_views.md](docs/06_transaction_and_views.md)             |
-| D07 - Optimasi, PL/SQL, dan keamanan | [docs/07_optimization_plsql_security.md](docs/07_optimization_plsql_security.md) |
-| D08 - Rencana dan bukti pengujian    | [docs/08_test_plan_and_evidence.md](docs/08_test_plan_and_evidence.md)           |
+| Tahap | Lokasi | Status |
+| :------------------------------------- | :----------------------------------------------------------------------------------- | :---------------------- |
+| D01 - Analisis kebutuhan | [docs/01_requirement_analysis.md](docs/01_requirement_analysis.md) | Selesai |
+| D02 - Desain basis data | [docs/02_database_design.md](docs/02_database_design.md) | Selesai |
+| D03 - Skema DDL | [docs/03_ddl_schema.md](docs/03_ddl_schema.md) | Selesai |
+| D04 - DML dan data awal | [docs/04_dml_and_seed_data.md](docs/04_dml_and_seed_data.md) | Selesai & Terverifikasi |
+| D05 - Kueri portofolio | [docs/05_portfolio_queries.md](docs/05_portfolio_queries.md) | Selesai & Terverifikasi |
+| D06 - Transaksi dan view | [docs/06_transaction_and_views.md](docs/06_transaction_and_views.md) | Selesai & Terverifikasi |
+| D07 - Optimasi, PL/SQL, dan keamanan | [docs/07_optimization_plsql_security.md](docs/07_optimization_plsql_security.md) | Selesai & Terverifikasi |
+| D08 - Rencana dan bukti pengujian | [docs/08_test_plan_and_evidence.md](docs/08_test_plan_and_evidence.md) | Selesai (`16/16 PASS`) |
+| D09 - Laporan teknis komprehensif | [docs/09_technical_report.md](docs/09_technical_report.md) | Selesai |
 
-## Testing
+## Verification & Testing
 
-Pengujian belum dapat dijalankan sebelum berkas SQL dan data uji diisi. Setelah implementasi selesai:
+Seluruh rangkaian verifikasi pada [`tests/06_d08_smoke_test.sql`](tests/06_d08_smoke_test.sql) dan [`tests/07_d08_negative_test_cases.sql`](tests/07_d08_negative_test_cases.sql) telah dieksekusi penuh dan tercatat lulus **`16/16 PASS`** (`TC-01` hingga `TC-16`):
 
-- **Smoke Test (`tests/06_d08_smoke_test.sql`):** Memvalidasi jumlah baris data awal, status `ENABLED`/`VALIDATED` pada *constraint*, serta status `VALID` untuk seluruh objek tabel, *view*, *index*, *trigger*, dan prosedur PL/SQL.
-- **Negative Test (`tests/07_d08_negative_test_cases.sql`):** Memvalidasi bahwa sistem menolak input yang melanggar *constraint* atau aturan bisnis (seperti duplikasi data unik, nilai negatif, pelanggaran *foreign key*, serta penolakan oleh *trigger* dan `VIEW`).
+- **Smoke Test (`tests/06_d08_smoke_test.sql`):** Memvalidasi populasi 46 baris data awal (`5` kategori, `10` kendaraan, `7` pelanggan, `12` kontrak rental, `4` bengkel servis, `8` riwayat servis), `27` *constraint* berstatus `ENABLED` dan `VALIDATED` ([`d08_usr_constraints.PNG`](assets/evidence/d08_usr_constraints.PNG)), `10` objek tambahan berstatus `VALID` ([`d08_usr_objects.PNG`](assets/evidence/d08_usr_objects.PNG)), serta keterbacaan *join view* (`12` baris) dan *aggregate view* (`4` baris).
+- **Functional, Negative & Recovery Test (`tests/07_d08_negative_test_cases.sql`):** Memvalidasi sinkronisasi status otomatis oleh *trigger*, penolakan masukan tidak valid beserta kode galat Oracle yang diharapkan (`ORA-00001`, `ORA-02290`, `ORA-01400`, `ORA-02291`, `ORA-02292`, `ORA-20001`, `ORA-01402`, `ORA-42399`), penanganan `NO_DATA_FOUND` pada prosedur, pemulihan data melalui `SAVEPOINT` dan `ROLLBACK`, serta audit `18` hak akses sesi standar.
 
-Bukti eksekusi yang diharapkan mencakup hasil kueri, status objek, pesan error pada pengujian negatif, rencana eksekusi (`DBMS_XPLAN`), serta tangkapan layar yang disimpan di `assets/evidence/`.
+Rincian matriks kasus uji, log eksekusi akhir, dan indeks lengkap 44 berkas bukti tangkapan layar tersedia di [`docs/08_test_plan_and_evidence.md`](docs/08_test_plan_and_evidence.md) dan [`evidence/`](assets/evidence/).
 
 ## Contributors & Course Information
 
@@ -126,10 +137,10 @@ Bukti eksekusi yang diharapkan mencakup hasil kueri, status objek, pesan error p
 - **Dosen Pengampu:** Riny Nurhajati, S.T., M.T.I.
 - **Institusi:** Program Studi Informatika, Universitas Pembangunan Jaya
 
-| Nama                 | NIM          | Pembagian Tugas Utama                                                                                                                             |
-| :------------------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Arya Dzikra Avicenna | `2025071003` | Analisis kebutuhan (`D01`), kueri portofolio (`D05`), optimasi & PL/SQL (`D07`), serta artikel publik (`D11`)                                     |
-| Clive Richard        | `2025071036` | Desain ERD & normalisasi (`D02`), DDL/DML (`D03–D04`), transaksi & view (`D06`), keamanan & pengujian (`D07–D08`), serta slide presentasi (`D10`) |
+| Nama | NIM | Pembagian Tugas Utama |
+| :------------------- | :----------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Arya Dzikra Avicenna | `2025071003` | Analisis kebutuhan (`D01`), kueri portofolio (`D05`), optimasi & PL/SQL (`D07`), laporan teknis (`D09`), serta artikel publik (`D11`) |
+| Clive Richard | `2025071036` | Desain ERD & normalisasi (`D02`), DDL/DML (`D03–D04`), transaksi & *view* (`D06`), keamanan & pengujian (`D07–D08`), laporan teknis (`D09`), serta slide (`D10`) |
 
 ## Publications
 
