@@ -33,15 +33,8 @@ autorent-basisdata-uas/
 │   ├── diagrams/
 │   │   ├── schema.png
 │   │   └── schema_autorent.dbml
-│   ├── evidence/
-│   └── images/
-│       ├── output_resetDB.PNG
-│       ├── output_table_BENGKEL_SERVIS.PNG
-│       ├── output_table_KATEGORI_MOBIL.PNG
-│       ├── output_table_KENDARAAN.PNG
-│       ├── output_table_KONTRAK_RENTAL.PNG
-│       ├── output_table_PELANGGAN.PNG
-│       └── output_table_RIWAYAT_SERVIS.PNG
+│   └── evidence/
+│   
 ├── docs/
 │   ├── 01_requirement_analysis.md
 │   ├── 02_database_design.md
